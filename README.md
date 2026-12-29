@@ -114,9 +114,9 @@ Import steps for each system are in [`project-docs/test-cases/README.md`](projec
 | Phase               | Content                                                                                                       |
 |---------------------|---------------------------------------------------------------------------------------------------------------|
 | 1 (this repository) | Mobile banking MVP, ledger, idempotency, events, core banking mock, multi-level test automation               |
-| 2 (in future)       | Cards: issue, activation, blocking, reissue, limits                                                           |
-| 3 (in future)       | POS and e-commerce payments: authorization, capture, clearing, settlement, refund; card network simulator     |
-| 4 (in future)       | Specialist channel: Web client, business processes (Camunda), cross-browser testing                           |
-| 5 (in future)       | Platform: container platform (OKD), performance, contract and security testing, real core banking integration |
+| 2 (coming soon)     | Cards: issue, activation, blocking, reissue, limits                                                           |
+| 3 (coming soon)     | POS and e-commerce payments: authorization, capture, clearing, settlement, refund; card network simulator     |
+| 4 (coming soon)     | Specialist channel: Web client, business processes (Camunda), cross-browser testing                           |
+| 5 (coming soon)     | Platform: container platform (OKD), performance, contract and security testing, real core banking integration |
 
 The MVP already contains the foundations for these phases: the transfer state machine is extensible, the core banking system sits behind a port, the ledger is the source of information about money.

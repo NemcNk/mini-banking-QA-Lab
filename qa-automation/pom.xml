@@ -36,7 +36,7 @@
     <!-- Version of REST-Assured: HTTP client for the API tests -->
     <restassured.version>5.5.0</restassured.version>
     <!-- Version of AssertJ: readable assertions -->
-    <assertj.version>3.27.3</assertj.version>
+    <assertj.version>3.27.7</assertj.version>
   </properties>
 
   <!-- Dependency Management -->

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Parent: shared versions and settings of the project -->
+  <parent>
+    <groupId>com.minibank</groupId>
+    <artifactId>mini-banking-backend</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- Module coordinates -->
+  <artifactId>api</artifactId>
+  <name>Mini Banking api</name>
+  <description>REST interface and the Spring Boot application that assembles all modules.</description>
+
+  <!-- Dependencies -->
+  <dependencies>
+    <!-- Module application: the use cases called by the REST controllers -->
+    <dependency>
+      <groupId>com.minibank</groupId>
+      <artifactId>application</artifactId>
+    </dependency>
+
+    <!-- Module infrastructure: the adapters and the database migrations -->
+    <dependency>
+      <groupId>com.minibank</groupId>
+      <artifactId>infrastructure</artifactId>
+    </dependency>
+
+    <!-- Spring Web: REST controllers and the embedded web server -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- Spring Actuator: health and metrics endpoints (REQ-070) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!-- Spring JDBC: access to the database and the connection pool -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
+
+    <!-- Flyway: applies the database migrations on start -->
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+
+    <!-- Flyway support for PostgreSQL -->
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+
+    <!-- PostgreSQL JDBC driver (needed at run time only) -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- AssertJ: readable assertions in tests -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- ArchUnit for JUnit 5: tests of the layer rules (REQ-076, REQ-077) -->
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit5</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <!-- Build -->
+  <build>
+    <plugins>
+
+      <!-- Spring Boot Maven plugin: packs the runnable jar of the application -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

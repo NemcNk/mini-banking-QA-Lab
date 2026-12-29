@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Parent: shared versions and settings of the project -->
+  <parent>
+    <groupId>com.minibank</groupId>
+    <artifactId>mini-banking-backend</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- Module coordinates -->
+  <artifactId>application</artifactId>
+  <name>Mini Banking application</name>
+  <description>Use cases of the bank. Depends on the domain only (REQ-076). Shares the abstract port contract tests as a test-jar.</description>
+
+  <!-- Dependencies -->
+  <dependencies>
+    <!-- Module domain: the business rules and the ports -->
+    <dependency>
+      <groupId>com.minibank</groupId>
+      <artifactId>domain</artifactId>
+    </dependency>
+
+    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- AssertJ: readable assertions in tests -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <!-- Build -->
+  <build>
+    <plugins>
+
+      <!-- Maven JAR plugin: the goal test-jar packs the test classes, so that the adapters of the infrastructure module
+           can extend the abstract port contract tests. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>test-jar</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

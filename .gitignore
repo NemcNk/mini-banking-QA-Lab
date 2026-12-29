@@ -1,0 +1,43 @@
+# Build output
+target/
+build/
+*.class
+*.jar
+!.mvn/wrapper/*.jar
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.DS_Store
+.vscode/
+
+# Local environment
+.env
+
+# Log
+*.log
+
+# jqwik
+.jqwik-database
+
+# Gradle / mobile
+.gradle/
+local.properties
+
+# Allure
+.allure/
+allure-results/
+allure-report/
+
+# Artifacts and temporary files
+*.dmg
+*.pkg
+*.msi
+*.app
+runtime/
+imput/
+output/
+dist/

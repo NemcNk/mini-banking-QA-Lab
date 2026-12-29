@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Parent: shared versions and settings of the project -->
+  <parent>
+    <groupId>com.minibank.qa</groupId>
+    <artifactId>mini-banking-qa</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- Module coordinates -->
+  <artifactId>common</artifactId>
+  <name>common</name>
+  <description>Shared test helpers: configuration, the traceability annotation, API clients.</description>
+
+  <!-- Dependencies -->
+  <dependencies>
+    <!-- REST-Assured: HTTP client and response checks -->
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+    </dependency>
+
+    <!-- AssertJ: readable assertions -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+    </dependency>
+  </dependencies>
+</project>

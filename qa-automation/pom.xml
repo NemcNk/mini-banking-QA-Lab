@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Project coordinates -->
+  <groupId>com.minibank.qa</groupId>
+  <artifactId>mini-banking-qa</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+
+
+  <name>mini-banking-QA-Lab</name>
+  <description>
+      Black-box automated tests.
+      They talk to the running system only through its public interfaces.
+  </description>
+
+  <!-- Modules: the other test modules are added in the stages that fill them -->
+  <modules>
+    <!-- Shared helpers: configuration, traceability annotation -->
+    <module>common</module>
+    <!-- Tests of the HTTP API (level L2) -->
+    <module>api-tests</module>
+  </modules>
+  <!-- db-tests, mobile-tests and e2e are added to <modules> in the sprints that fill them (4, 7). -->
+
+  <!-- Properties -->
+  <properties>
+    <!-- Java language level (LTS) -->
+    <maven.compiler.release>21</maven.compiler.release>
+    <!-- Encoding of the source files -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Version of the JUnit 5 BOM -->
+    <junit.version>5.11.4</junit.version>
+    <!-- Version of REST-Assured: HTTP client for the API tests -->
+    <restassured.version>5.5.0</restassured.version>
+    <!-- Version of AssertJ: readable assertions -->
+    <assertj.version>3.27.3</assertj.version>
+  </properties>
+
+  <!-- Dependency Management -->
+  <dependencyManagement>
+    <dependencies>
+
+      <!-- JUnit BOM -->
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <!-- REST-Assured -->
+      <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>rest-assured</artifactId>
+        <version>${restassured.version}</version>
+      </dependency>
+
+      <!-- AssertJ -->
+      <dependency>
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-core</artifactId>
+        <version>${assertj.version}</version>
+      </dependency>
+
+      <!-- Module common: shared helpers of the test modules -->
+      <dependency>
+        <groupId>com.minibank.qa</groupId>
+        <artifactId>common</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <!-- Build: versions of the plugins used by the modules -->
+  <build>
+    <pluginManagement>
+      <plugins>
+
+        <!-- Maven Surefire: runs the tests; the version is fixed here -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.5.2</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

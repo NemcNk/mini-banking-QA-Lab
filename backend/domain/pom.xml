@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Parent: shared versions and settings of the project -->
+  <parent>
+    <groupId>com.minibank</groupId>
+    <artifactId>mini-banking-backend</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- Module coordinates -->
+  <artifactId>domain</artifactId>
+  <name>Mini Banking domain</name>
+  <description>Business rules: money, transfer states, ports. Depends on nothing: no frameworks, no persistence, no messaging (REQ-076).</description>
+
+  <!-- Dependencies: tests only -->
+  <dependencies>
+    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- AssertJ: readable assertions in tests -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

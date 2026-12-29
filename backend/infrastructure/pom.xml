@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Parent: shared versions and settings of the project -->
+  <parent>
+    <groupId>com.minibank</groupId>
+    <artifactId>mini-banking-backend</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- Module coordinates -->
+  <artifactId>infrastructure</artifactId>
+  <name>Mini Banking infrastructure</name>
+  <description>Adapters of the ports: database migrations, the core banking adapters (in-memory fake, Colvir later).</description>
+
+  <!-- Dependencies -->
+  <dependencies>
+    <!-- Module application: the use cases and, through it, the domain ports to implement -->
+    <dependency>
+      <groupId>com.minibank</groupId>
+      <artifactId>application</artifactId>
+    </dependency>
+
+    <!-- Test classes of the module application: the abstract port contract tests each adapter must pass -->
+    <dependency>
+      <groupId>com.minibank</groupId>
+      <artifactId>application</artifactId>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- AssertJ: readable assertions in tests -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

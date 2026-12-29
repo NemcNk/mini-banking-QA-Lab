@@ -1,0 +1,4 @@
+# Profile for the test environment. Never used outside of it.
+minibank:
+  test-control:
+    enabled: true

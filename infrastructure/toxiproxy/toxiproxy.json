@@ -1,0 +1,5 @@
+[
+  { "name": "client_to_backend", "listen": "0.0.0.0:8666", "upstream": "backend:8080", "enabled": true },
+  { "name": "backend_to_colvir", "listen": "0.0.0.0:8667", "upstream": "colvir-mock:8080", "enabled": true },
+  { "name": "backend_to_postgres", "listen": "0.0.0.0:8668", "upstream": "postgres:5432", "enabled": true }
+]

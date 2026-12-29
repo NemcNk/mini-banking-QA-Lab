@@ -1,0 +1,355 @@
+openapi: 3.0.3
+info:
+  title: Mini Banking API
+  version: 1.0.0
+  description: |
+    Public API of the mini banking backend. First draft built from the SRS (REQ-001 .. REQ-050).
+    The API is the contract between the backend, the mobile clients and the automated tests:
+    a change here is a change of the contract and must be agreed first.
+    Money is always an integer number of minor units (REQ-009).
+servers:
+  - url: http://localhost:8080
+    description: Local environment (make up)
+security:
+  - bearerAuth: []
+
+tags:
+  - name: auth
+  - name: accounts
+  - name: transfers
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Sign in with a phone number and a password (REQ-001, REQ-002)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401':
+          description: INVALID_CREDENTIALS. The response does not reveal which of the two values is wrong
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '423':
+          description: ACCOUNT_LOCKED (30 minutes after 5 failed attempts, P-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/auth/pin:
+    post:
+      tags: [auth]
+      operationId: createPin
+      summary: Create the PIN of four digits (REQ-004)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PinRequest' }
+      responses:
+        '204': { description: PIN created }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: PIN_ALREADY_SET
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/auth/pin/verify:
+    post:
+      tags: [auth]
+      operationId: verifyPin
+      summary: Verify the PIN at sign-in (REQ-005, REQ-006)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PinRequest' }
+      responses:
+        '204': { description: PIN is correct }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: PIN_NOT_SET
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: PIN_INVALID. details.attemptsLeft holds the remaining attempts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '423':
+          description: PIN_LOCKED (15 minutes, P-03)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/accounts:
+    get:
+      tags: [accounts]
+      operationId: listAccounts
+      summary: Accounts of the signed-in customer with balances (REQ-008)
+      responses:
+        '200':
+          description: The list may be empty
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Account' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/accounts/{id}/transactions:
+    get:
+      tags: [accounts]
+      operationId: listTransactions
+      summary: History of an account (REQ-044, REQ-045, REQ-046)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: type, in: query, schema: { type: string, enum: [ALL, SENT, RECEIVED], default: ALL } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Newest first; the same time is sorted by the identifier descending
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransactionPage' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/transfers:
+    post:
+      tags: [transfers]
+      operationId: createTransfer
+      summary: Create a transfer in the state AWAITING_PIN (REQ-011 .. REQ-017, REQ-039 .. REQ-043)
+      description: No ledger entries are created and no balance changes at this step (REQ-011 AC-2).
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: One value identifies one intended operation. The same key with the same request returns the original response (REQ-039)
+          schema: { type: string, minLength: 1, maxLength: 255 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateTransferRequest' }
+      responses:
+        '201':
+          description: Created (also the repeated response of a repeated request)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: RECIPIENT_NOT_FOUND
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: REQUEST_IN_PROGRESS. The same key is being processed right now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: >
+            INSUFFICIENT_FUNDS, SELF_TRANSFER, LIMIT_EXCEEDED (details.limitType PER_TRANSFER or DAILY),
+            RECIPIENT_BLOCKED, IDEMPOTENCY_KEY_REUSED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: RATE_LIMITED (more than 10 requests in 60 seconds, P-05)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/transfers/{id}:
+    get:
+      tags: [transfers]
+      operationId: getTransfer
+      summary: Current state of a transfer (REQ-025)
+      description: The client polls this endpoint every 2 seconds, up to 60 seconds, while the status is PENDING.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The transfer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/transfers/{id}/confirm:
+    post:
+      tags: [transfers]
+      operationId: confirmTransfer
+      summary: Confirm a transfer with the PIN (REQ-020, REQ-024, REQ-041)
+      description: >
+        A correct PIN moves the transfer to PENDING and starts processing. The response carries the final
+        status if processing is finished within 5 seconds (P-08), otherwise PENDING.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PinRequest' }
+      responses:
+        '200':
+          description: COMPLETED, FAILED or PENDING
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: TRANSFER_ALREADY_CONFIRMED (details.status) or TRANSFER_STATE_INVALID
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: PIN_INVALID. details.attemptsLeft holds the remaining attempts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '423':
+          description: PIN_LOCKED. The transfer moves to CANCELED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Access token from /api/auth/login, valid 15 minutes (P-02). An expired token gives 401 TOKEN_EXPIRED
+  responses:
+    ValidationError:
+      description: VALIDATION_ERROR. details.field names the field
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: UNAUTHORIZED (no, malformed or tampered token) or TOKEN_EXPIRED
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: NOT_FOUND. Also returned for the data of another customer (REQ-007)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: INSUFFICIENT_FUNDS
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+    LoginRequest:
+      type: object
+      required: [phone, password]
+      properties:
+        phone: { type: string, example: '+77001234567' }
+        password: { type: string, format: password }
+    LoginResponse:
+      type: object
+      required: [accessToken, expiresIn, pinSet]
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, description: Seconds, example: 900 }
+        pinSet: { type: boolean }
+    PinRequest:
+      type: object
+      required: [pin]
+      properties:
+        pin: { type: string, pattern: '^[0-9]{4}$', example: '1234' }
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties:
+        amountMinor: { type: integer, format: int64, minimum: 1, description: Integer number of minor units }
+        currency: { type: string, pattern: '^[A-Z]{3}$', example: USD }
+    Account:
+      type: object
+      required: [id, maskedNumber, currency, balanceMinor]
+      properties:
+        id: { type: string, format: uuid }
+        maskedNumber: { type: string, example: '************1234' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        balanceMinor: { type: integer, format: int64 }
+    CreateTransferRequest:
+      type: object
+      required: [fromAccountId, recipient, amountMinor, currency]
+      properties:
+        fromAccountId: { type: string, format: uuid }
+        recipient:
+          type: string
+          description: A phone number in the international format with a leading plus, or an account number of digits only
+        amountMinor: { type: integer, format: int64, minimum: 1 }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        note: { type: string, maxLength: 140 }
+    TransferStatus:
+      type: string
+      enum: [CREATED, AWAITING_PIN, PENDING, COMPLETED, FAILED, CANCELED]
+    Transfer:
+      type: object
+      required: [id, status, amountMinor, currency]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/TransferStatus' }
+        amountMinor: { type: integer, format: int64 }
+        currency: { type: string }
+        failureReason:
+          type: string
+          nullable: true
+          enum: [INSUFFICIENT_FUNDS, PIN_LOCKED, EXPIRED, SYSTEM_ERROR]
+          description: Empty unless the status is FAILED or CANCELED
+    Transaction:
+      type: object
+      required: [id, type, counterparty, amountMinor, currency, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [SENT, RECEIVED] }
+        counterparty: { type: string, description: Phone number with only the last four digits visible }
+        amountMinor: { type: integer, format: int64, minimum: 1, description: Always positive; the direction is given by type }
+        currency: { type: string }
+        status: { $ref: '#/components/schemas/TransferStatus' }
+        createdAt: { type: string, format: date-time }
+    TransactionPage:
+      type: object
+      required: [items, page, size, hasNext]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Transaction' }
+        page: { type: integer }
+        size: { type: integer }
+        hasNext: { type: boolean }

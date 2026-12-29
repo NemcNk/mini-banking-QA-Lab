@@ -1,0 +1,9 @@
+{
+  "name": "Core banking: accept a posting (placeholder, the real contract is defined in sprint 5)",
+  "request": { "method": "POST", "url": "/postings" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "status": "ACCEPTED", "externalReference": "COLVIR-{{jsonPath request.body '$.transferId'}}" }
+  }
+}

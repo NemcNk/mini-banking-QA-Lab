@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Parent: shared versions and settings of the project -->
+  <parent>
+    <groupId>com.minibank.qa</groupId>
+    <artifactId>mini-banking-qa</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- Module coordinates -->
+  <artifactId>api-tests</artifactId>
+  <name>api-tests</name>
+  <description>Tests of the HTTP API (level L2) against a running backend.</description>
+
+  <!-- Dependencies -->
+  <dependencies>
+    <!-- Module common: configuration and the traceability annotation -->
+    <dependency>
+      <groupId>com.minibank.qa</groupId>
+      <artifactId>common</artifactId>
+    </dependency>
+
+    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <!-- Build -->
+  <build>
+    <plugins>
+
+      <!-- Maven Surefire: runs the tests; the version comes from the parent -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

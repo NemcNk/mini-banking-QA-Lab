@@ -24,6 +24,25 @@
       <artifactId>application</artifactId>
     </dependency>
 
+    <!-- Spring JDBC: access to PostgreSQL (JdbcClient) and the transactions -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-jdbc</artifactId>
+    </dependency>
+
+    <!-- Spring Security Crypto: the BCrypt password hash; only this small library, not the whole Spring Security -->
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-crypto</artifactId>
+    </dependency>
+
+    <!-- Nimbus JOSE + JWT: signing and checking of the access tokens -->
+    <dependency>
+      <groupId>com.nimbusds</groupId>
+      <artifactId>nimbus-jose-jwt</artifactId>
+      <version>${nimbus.version}</version>
+    </dependency>
+
     <!-- Test classes of the module application: the abstract port contract tests each adapter must pass -->
     <dependency>
       <groupId>com.minibank</groupId>
@@ -32,7 +51,7 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <!-- JUnit Jupiter: test framework (JUnit 6 in Spring Boot 4) -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>

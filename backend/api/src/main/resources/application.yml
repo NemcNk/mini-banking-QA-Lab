@@ -15,13 +15,30 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
   endpoint:
     health:
       probes:
         enabled: true
 
+# Structured logs: one JSON object per line. The request identifier (requestId) and the customer identifier
+# (customerId) from the logging context are part of every line (REQ-070 AC-1).
+logging:
+  structured:
+    format:
+      console: logstash
+
 minibank:
   # The Test Control API (/test/*) exists only when this is true; it is true only in profile qa (REQ-064).
   test-control:
     enabled: false
+  auth:
+    login-max-failed-attempts: 5     # P-01
+    login-lock-minutes: 30           # P-01
+    pin-max-wrong-entries: 3         # P-03
+    pin-lock-minutes: 15             # P-03
+    token-lifetime-minutes: 15       # P-02
+  security:
+    bcrypt-strength: 10
+    # The signing secret of the access tokens, at least 32 bytes. The default is for the local environment only.
+    jwt-secret: ${JWT_SECRET:local-dev-only-jwt-secret-0123456789abcdef}

@@ -24,7 +24,7 @@
       <artifactId>domain</artifactId>
     </dependency>
 
-    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <!-- JUnit Jupiter: test framework (JUnit 6 in Spring Boot 4) -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>

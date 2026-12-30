@@ -5,64 +5,73 @@ name: mini-banking
 
 services:
   postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-minibank}
+    image: postgres:16-alpine                 # Official PostgreSQL 16 image based on Alpine Linux
+    environment:                              # Database initialization parameters
+      POSTGRES_DB: ${POSTGRES_DB:-minibank}   # Database name. Uses the default value if POSTGRES_DB is not defined.
       POSTGRES_USER: ${POSTGRES_USER:-minibank}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-minibank}
-    ports:
-      - "5432:5432"
+    ports:                                    # Exposes PostgreSQL to the host machine
+      - "5432:5432"                           # Host port 5432 is mapped to container port 5432
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-minibank} -d ${POSTGRES_DB:-minibank}"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      interval: 5s                            # Runs the health check every 5 seconds
+      timeout: 3s                             # Maximum time allowed for a single health check
+      retries: 20                             # Marks the container as unhealthy after 20 consecutive failures
 
-  redis:
-    image: redis:7-alpine
+  redis:                                      # In-memory data store. Can be used for caching, temporary data and fast data access
+    image: redis:7-alpine                     # Official Redis 7 image based on Alpine Linux
     ports:
-      - "6379:6379"
+      - "6379:6379"                           # Host port 6379 is mapped to container port 6379
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      interval: 5s                            # Runs the health check every 5 seconds
+      timeout: 3s                             # Maximum time allowed for a single health check
+      retries: 20                             # Marks the container as unhealthy after 20 consecutive failures
 
-  kafka:
-    image: apache/kafka:3.9.0              # KRaft mode: no ZooKeeper
+  kafka: # Message broker. Enables asynchronous communication between application components
+    image: apache/kafka:3.9.0                 # Uses KRaft mode, so ZooKeeper is not required
     ports:
-      - "29092:29092"                      # for tests running on the host
-    environment:
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
+      - "29092:29092"                         # Host port 29092 is mapped to container port 29092, for tests
+    environment:                              # Kafka broker and cluster configuration
+      KAFKA_NODE_ID: 1                        # Unique identifier of this Kafka node
+      KAFKA_PROCESS_ROLES: broker,controller  # Enables both broker and controller roles on the same node
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:29092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER  # Defines the listener used for KRaft controller communication
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093 # Defines the controller quorum. Node 1 is the only controller in this single-node setup
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT  # Defines the listener used for communication between brokers
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1     # Sets the replication factor for the consumer offsets topic
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1 # Sets the replication factor for the transaction state log
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1        # Sets the minimum number of in-sync replicas for transaction state
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0     # Helps consumer groups become ready faster in local environments
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
-      interval: 10s
-      timeout: 10s
-      retries: 20
+      interval: 10s # check kafka every 10 seconds
+      timeout: 10s  # if the check did not complete within 10 seconds, consider it failed
+      retries: 20   # After 20 consecutive failed checks, the container becomes unhealthy
 
-  colvir-mock:                             # simulates the core banking system (WireMock)
+  # Mock implementation of the Colvir core banking system.
+  # Uses WireMock to simulate external banking API responses.
+  colvir-mock:                                 # simulates the core banking system (WireMock)
     image: wiremock/wiremock:3.9.1
-    command: ["--global-response-templating"]
-    volumes:
-      - ../wiremock/mappings:/home/wiremock/mappings:ro
-    ports:
-      - "8081:8080"
+    command: ["--global-response-templating"]  # Allows response bodies to contain dynamically generated values
+    volumes:          # Mounts predefined WireMock mappings into the container.
+      - ../wiremock/mappings:/home/wiremock/mappings:ro # The read-only flag prevents the container from modifying host files
+    ports:            # Exposes the WireMock HTTP API to the host machine.
+      - "8081:8080"   # Host port 8081 is mapped to container port 8080
 
+  # Toxiproxy network fault injection service.
+  # Used to simulate network issues between application components.
+  # Supports latency, connection interruptions and bandwidth limitations
   toxiproxy:                               # network faults between the parts (REQ-068)
     image: ghcr.io/shopify/toxiproxy:2.9.0
+
+    # Starts Toxiproxy and loads proxy definitions from the configuration file.
+    # -host=0.0.0.0 makes the control API accessible through the container network.
+    # -config specifies the path to the proxy configuration.
     command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
-    volumes:
+    volumes:                              # Mounts the Toxiproxy configuration file into the container
       - ../toxiproxy/toxiproxy.json:/config/toxiproxy.json:ro
     ports:
       - "8474:8474"                        # Toxiproxy control API
@@ -70,39 +79,50 @@ services:
       - "8667:8667"                        # backend -> core banking mock, through the proxy
       - "8668:8668"                        # backend -> PostgreSQL, through the proxy
 
+  # Main Spring Boot backend application.
+  # Contains the business logic and exposes the application REST API
   backend:
-    build:
-      context: ../../backend
-    environment:
+    build:                                 # Builds the backend Docker image from the specified directory
+      context: ../../backend               # Path to the backend project relative to this Compose file
+    environment:                           # Backend application configuration
+      # Activates the QA Spring profile.
       SPRING_PROFILES_ACTIVE: qa           # the Test Control API exists only in this profile (REQ-064)
-      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-minibank}
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-minibank} # JDBC connection URL for PostgreSQL
       DB_USER: ${POSTGRES_USER:-minibank}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-minibank}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
+
+    # Defines service startup dependencies.
+    # Backend starts only after the required infrastructure services become healthy.
     depends_on:
-      postgres:
+      postgres:                            # Waits until PostgreSQL passes its health check
         condition: service_healthy
-      redis:
+      redis:                               # Waits until Redis passes its health check
         condition: service_healthy
-      kafka:
+      kafka:                               # Waits until Kafka passes its health check
         condition: service_healthy
     healthcheck:
+      # Calls the Spring Boot Actuator health endpoint.
+      # curl -f fails for unsuccessful HTTP responses.
+      # grep verifies that the response contains status UP.
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 20s
+      interval: 5s                         # Runs the health check every 5 seconds
+      timeout: 3s                          # Maximum time allowed for a single health check
+      retries: 30                          # Marks the container as unhealthy after 30 consecutive failures
+      start_period: 20s                    # Gives the application 20 seconds to initialize before health checks begin
 
-  # ---------------------------------------------------------------- profile: observability
+  # Optional observability service.
+  # Provides a web-based interface for inspecting Kafka
   kafka-ui:
     profiles: ["observability"]
     image: ghcr.io/kafbat/kafka-ui:latest
     environment:
-      KAFKA_CLUSTERS_0_NAME: local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_NAME: local          # Display name of the Kafka cluster in the UI
+      # Internal Kafka bootstrap server address.
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092 # Kafka UI connects to the broker through the Docker network
     ports:
       - "8090:8080"
     depends_on:
-      kafka:
+      kafka:                                 # Waits until Kafka is healthy before starting Kafka UI
         condition: service_healthy

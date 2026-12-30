@@ -30,10 +30,16 @@
       <artifactId>infrastructure</artifactId>
     </dependency>
 
-    <!-- Spring Web: REST controllers and the embedded web server -->
+    <!-- Spring Web MVC: REST controllers and the embedded web server (renamed from "web" in Spring Boot 4) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+
+    <!-- Jackson 3: JSON conversion of the requests and responses -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jackson</artifactId>
     </dependency>
 
     <!-- Spring Actuator: health and metrics endpoints (REQ-070) -->
@@ -48,10 +54,10 @@
       <artifactId>spring-boot-starter-jdbc</artifactId>
     </dependency>
 
-    <!-- Flyway: applies the database migrations on start -->
+    <!-- Flyway starter: applies the database migrations on start (Spring Boot 4 needs the starter, not only flyway-core) -->
     <dependency>
-      <groupId>org.flywaydb</groupId>
-      <artifactId>flyway-core</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-flyway</artifactId>
     </dependency>
 
     <!-- Flyway support for PostgreSQL -->
@@ -67,7 +73,7 @@
       <scope>runtime</scope>
     </dependency>
 
-    <!-- JUnit Jupiter: test framework (JUnit 5) -->
+    <!-- JUnit Jupiter: test framework (JUnit 6 in Spring Boot 4) -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -81,10 +87,10 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- ArchUnit for JUnit 5: tests of the layer rules (REQ-076, REQ-077) -->
+    <!-- ArchUnit for JUnit 6: tests of the layer rules (REQ-076, REQ-077) -->
     <dependency>
       <groupId>com.tngtech.archunit</groupId>
-      <artifactId>archunit-junit5</artifactId>
+      <artifactId>archunit-junit6</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>

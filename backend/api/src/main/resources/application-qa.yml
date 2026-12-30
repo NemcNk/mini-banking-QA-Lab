@@ -1,4 +1,10 @@
 # Profile for the test environment. Never used outside of it.
+spring:
+  flyway:
+    # Adds the fixed test customers (replaced by the Test Control API in sprint 3).
+    locations: classpath:db/migration,classpath:db/qa-seed
+
+# Profile for the test environment. Never used outside of it.
 minibank:
   test-control:
     enabled: true

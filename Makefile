@@ -36,7 +36,7 @@ logs: .env ## Follow the backend log
 	$(COMPOSE) logs -f backend
 
 ## ---- Build and tests ----
-.PHONY: build test test-unit test-contract test-api test-smoke test-integration test-messaging test-e2e test-all
+.PHONY: build test test-unit test-contract test-api test-api-readonly test-smoke test-integration test-messaging test-e2e test-all
 
 build: ## Build the backend without tests
 	$(BACKEND) -DskipTests package
@@ -53,8 +53,11 @@ test-contract: ## L5 core banking port contract tests and architecture rules
 test-smoke: ## Smoke tests against the running environment (make up first)
 	$(QA) -pl api-tests -am test -Dgroups=smoke
 
-test-api: ## L2 API tests against the running environment (make up first)
+test-api: ## L2 API tests against a FRESH environment (make down, make up first): some tests lock customers
 	$(QA) -pl api-tests -am test
+
+test-api-readonly: ## L2 API tests that can be repeated on a running environment (no lock or PIN-creation tests)
+	$(QA) -pl api-tests -am test -Dgroups='!stateful'
 
 test-integration: ## L3 integration and data tests (planned: sprint 4)
 	@echo "Planned for sprint 4 (days 8-9)"
